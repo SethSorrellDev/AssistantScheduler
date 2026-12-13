@@ -1,5 +1,7 @@
 import eventlet
 eventlet.monkey_patch()
+from dotenv import load_dotenv
+load_dotenv()
 
 import os
 from app import create_app, socketio

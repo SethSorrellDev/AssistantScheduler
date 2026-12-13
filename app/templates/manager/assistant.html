@@ -1,0 +1,55 @@
+{# app/templates/manager/assistant.html #}
+{% extends "base.html" %}
+{% block title %}Scheduling Assistant{% endblock %}
+{% block content %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<div class="max-w-2xl mx-auto p-4">
+  <h1 class="text-2xl font-bold mb-2">Scheduling Assistant</h1>
+  <p class="text-gray-600 mb-4">Describe the changes. You'll review them before anything is saved.</p>
+
+  <textarea id="prompt" rows="3" maxlength="500"
+    class="w-full border rounded p-2"
+    placeholder="e.g. Put Jake on Route 12 Tuesday 6am to 2pm"></textarea>
+  <button id="go" class="mt-2 px-4 py-2 bg-blue-600 text-white rounded">Preview</button>
+
+  <div id="out" class="mt-6 space-y-2"></div>
+  <button id="confirm" class="hidden mt-4 px-4 py-2 bg-green-600 text-white rounded">Confirm</button>
+</div>
+
+<script>
+const csrf = document.querySelector('meta[name=csrf-token]').content;
+const out = document.getElementById('out');
+const confirmBtn = document.getElementById('confirm');
+let okActions = [];
+
+function post(url, body) {
+  return fetch(url, {method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+    body: JSON.stringify(body)}).then(async r => ({status: r.status, data: await r.json()}));
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+document.getElementById('go').onclick = async () => {
+  out.innerHTML = 'Thinking…'; confirmBtn.classList.add('hidden');
+  const {status, data} = await post('{{ url_for("ai.preview") }}',
+                                    {text: document.getElementById('prompt').value});
+  if (status !== 200) { out.innerHTML = `<p class="text-red-600">${esc(data.error)}</p>`; return; }
+  okActions = data.items.filter(i => i.ok).map(i => i.action);
+  let html = data.clarification ? `<p class="italic">${esc(data.clarification)}</p>` : '';
+  html += data.items.map(i => `
+    <div class="border rounded p-3 ${i.ok ? 'border-green-400' : 'border-red-400'}">
+      <div>${i.ok ? '✅' : '⚠️'} ${esc(i.summary)}</div>
+      ${i.ok ? '' : `<div class="text-sm text-red-600">${esc(i.message)}</div>`}
+    </div>`).join('');
+  out.innerHTML = html || 'No changes proposed.';
+  if (okActions.length) confirmBtn.classList.remove('hidden');
+};
+
+confirmBtn.onclick = async () => {
+  const {data} = await post('{{ url_for("ai.apply") }}', {actions: okActions});
+  out.innerHTML = `<p>✅ Applied ${data.applied} change(s).` +
+    (data.skipped.length ? ` Skipped: ${data.skipped.map(esc).join('; ')}` : '') + '</p>';
+  confirmBtn.classList.add('hidden');
+};
+</script>
+{% endblock %}
