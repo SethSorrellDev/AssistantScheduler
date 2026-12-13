@@ -54,14 +54,16 @@ def create_app():
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
-    # --- Blueprints ---
+     # --- Blueprints ---
     from app.auth import auth as auth_bp
     from app.manager import manager as manager_bp
     from app.employee import employee as employee_bp
+    from app.ai import ai as ai_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(manager_bp)
     app.register_blueprint(employee_bp)
+    app.register_blueprint(ai_bp)
 
     # --- SocketIO event handlers ---
     from app import events  # noqa: F401

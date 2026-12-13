@@ -31,6 +31,7 @@
                             <a href="{{ url_for('manager.routes') }}" class="hover:text-slate-200">Routes</a>
                             <a href="{{ url_for('manager.stops') }}" class="hover:text-slate-200">Stops</a>
                             <a href="{{ url_for('manager.audit_log') }}" class="hover:text-slate-200">Audit Log</a>
+                            <a href="{{ url_for('ai.assistant') }}" class="hover:text-slate-200">Assistant</a>
                         {% else %}
                             <a href="{{ url_for('employee.dashboard') }}" class="hover:text-slate-200">My Schedule</a>
                             <a href="{{ url_for('employee.notifications') }}"
@@ -76,6 +77,7 @@
                     <a href="{{ url_for('manager.routes') }}" class="block py-2 hover:text-slate-200">Routes</a>
                     <a href="{{ url_for('manager.stops') }}" class="block py-2 hover:text-slate-200">Stops</a>
                     <a href="{{ url_for('manager.audit_log') }}" class="block py-2 hover:text-slate-200">Audit Log</a>
+                    <a href="{{ url_for('ai.assistant') }}" class="block py-2 hover:text-slate-200">Assistant</a>
                 {% else %}
                     <a href="{{ url_for('employee.dashboard') }}" class="block py-2 hover:text-slate-200">My Schedule</a>
                     <a href="{{ url_for('employee.notifications') }}" class="block py-2 hover:text-slate-200">
